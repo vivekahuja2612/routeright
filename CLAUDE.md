@@ -4,12 +4,12 @@
 
 ## Product Context
 
-RouteRight is a Mumbai commute optimizer for daily commuters who waste 10+ minutes every morning juggling Google Maps, Ola, Uber, and Paytm to answer one question: "How do I get to work?" The user enters source (GPS or manual), destination, leaving time, and expected arrival time. The AI queries live ride-hailing APIs and a RAG corpus of Mumbai transit schedules, then returns up to 3 ranked route options — time-first, cost-second — each with total time, total cost, step-by-step instructions, and congestion windows. If no route beats the Google Maps baseline, the app tells the user when to leave instead. Hard limit: 200km. Mumbai only. Saved routes are the only persistence feature in v1.
+RouteRight is a Mumbai commute optimizer for daily commuters who waste 10+ minutes every morning juggling Google Maps, Ola, Uber, and Paytm to answer one question: "How do I get to work?" The user enters source (GPS or manual), destination, leaving time, and expected arrival time. The backend looks up a hand-curated Mumbai transit corpus (`corpus.ts`) and estimates cab time and fare from distance; the AI then returns up to 3 ranked route options — time-first, cost-second — each with total time, total cost, step-by-step instructions, and congestion windows. If no route beats the Google Maps baseline, the app tells the user when to leave instead. Hard limit: 200km. Mumbai only. Saved routes are the only persistence feature in v1.
 
 **Core user flow:**
 1. User enters source + destination + leaving time + expected arrival time
 2. User taps "Find Routes" → loading screen shows live search status
-3. [AI MOMENT] RAG + live APIs queried → LLM ranks up to 3 routes
+3. [AI MOMENT] Transit corpus + cab estimates gathered → LLM ranks up to 3 routes
 4. User sees ranked route cards (time, cost, congestion windows)
 5. User taps a card → sees step-by-step breakdown
 6. User optionally saves route → re-runs with fresh data next day
@@ -25,7 +25,7 @@ RouteRight is a Mumbai commute optimizer for daily commuters who waste 10+ minut
 - Beats the Google Maps baseline or refuses to show the route
 - Shows congestion windows (least + most congested times) on every route card
 - Returns a "leave by" time instead of results when no route meets the deadline
-- Discloses every data source failure explicitly: Ola/Uber down → "⚠️ Live cab pricing unavailable right now"; RAG down → "⚠️ Train and bus options unavailable right now"; Google Maps down → error state, no routes shown
+- Discloses every data source failure explicitly: cab fares are always estimates → "⚠️ Estimated pricing — live Ola/Uber rates unavailable"; no transit corpus match → "⚠️ Train and bus options unavailable right now"; Google Maps down → error state, no routes shown
 
 **The AI never:**
 - Shows more than 3 routes or routes with more than 2 transfers / 3 modes
